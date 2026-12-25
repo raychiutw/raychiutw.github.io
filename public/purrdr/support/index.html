@@ -20,22 +20,23 @@
 
   <section lang="zh-Hant" id="zh">
     <h1>支援</h1>
-    <p>找不到答案的話，請寫信到 <a href="mailto:lean.lean@gmail.com">lean.lean@gmail.com</a>。方便的話附上 App 右上角的帳號鈕 → 「Support」區的「Copy Diagnostics」(只有 App 與 iOS 版本、裝置種類、主機數量與 herdr 版本，不含主機名稱、位址或對話)。</p>
+    <p>找不到答案的話，請寫信到 <a href="mailto:lean.lean@gmail.com">lean.lean@gmail.com</a>。方便的話附上 「Settings」分頁 → 「Support」的「Copy Diagnostics」(只有 App 與 iOS 版本、裝置種類、主機數量與 herdr 版本，不含主機名稱、位址或對話)。</p>
 
     <h2>需要準備什麼?</h2>
     <ul>
       <li>iOS 26 或 iPadOS 26 以上的 iPhone 或 iPad。</li>
       <li>一台跑著 <a href="https://herdr.dev">herdr</a> 0.9.5 以上的電腦(macOS、Linux 或 Windows),你的 coding agent 在 herdr 裡執行。</li>
-      <li>從 iPhone／iPad 連得到那台電腦的 SSH:Tailscale SSH(不用金鑰或密碼)或 OpenSSH。</li>
+      <li>那台電腦要裝 <a href="../host-service/">Purrdr 主機服務</a>。經 SSH 加入的主機，App 會在你同意後代為安裝。</li>
+      <li>從 iPhone／iPad 連得到那台電腦:SSH(Tailscale SSH 或 OpenSSH),或主機服務的 HTTPS 位址(例如在你的 Tailscale 網路上)。</li>
       <li>推播通知是選用的，需要登入會員(Sign in with Apple 或 Google,免費)。聊天與終端機不需要帳號。</li>
     </ul>
-    <p>還沒準備好也沒關係：App 第一次開啟時點「Start Demo Mode」(「Add Host」下面的文字連結),或到帳號鈕 → 「General」第一列開啟「Demo Mode」,範例主機有範例對話，可以先試遍每個畫面。</p>
+    <p>還沒準備好也沒關係：App 第一次開啟時點「Start Demo Mode」(「Add Host」下面的文字連結),或到「Settings」分頁 →「Demo Mode」開啟,範例主機有範例對話，可以先試遍每個畫面。</p>
 
     <h2>用 Tailscale SSH 連線</h2>
     <ol>
       <li>電腦與 iPhone／iPad 都安裝 Tailscale,登入同一個 tailnet。</li>
       <li>在電腦上開啟 Tailscale SSH(例如 <code>tailscale set --ssh</code>),並確認 tailnet 的 SSH 規則允許你的裝置以要登入的使用者連線。依 Tailscale 文件，Tailscale SSH 伺服器支援 Linux 與 macOS(macOS 需使用開源版 <code>tailscaled</code>);Windows 請改用 OpenSSH。</li>
-      <li>在 Purrdr 的「Hosts」分頁點右上角的「＋」新增主機，連線方式選 Tailscale SSH,填入主機的 Tailscale 名稱或 IP 與使用者名稱。</li>
+      <li>在 Purrdr 的「Settings」分頁點右上角的「＋」新增主機，連線方式選 Tailscale SSH,填入主機的 Tailscale 名稱或 IP 與使用者名稱。</li>
       <li>第一次連線時核對並確認 host key 指紋。之後指紋改變，Purrdr 會停下來請你確認。</li>
     </ol>
     <p>若 tailnet 的 SSH 規則設為 check 模式，Purrdr 會請你在瀏覽器完成 Tailscale 的重新驗證後繼續。</p>
@@ -57,16 +58,15 @@
 
     <h2>Windows 主機支援到哪裡?</h2>
     <ul>
-      <li>經 OpenSSH 連線，App 以 PowerShell 執行指令，不需要 Git Bash。</li>
-      <li>可以用：Agent 列表、聊天、回答提問、送 prompt 與圖片、Pane 終端機、資料夾瀏覽、推播通知(含傳送測試通知)、主機主題與 Claude 用量。</li>
-      <li>還不支援：Codex 啟動器與 Antigravity 方案用量(會顯示「This isn’t available on Windows hosts yet.」)。</li>
+      <li>經 OpenSSH 或主機服務的 HTTPS 連線，不需要 Git Bash;電腦一樣要裝主機服務。</li>
+      <li>可以用：Agent 列表、聊天、回答提問、送 prompt 與圖片、Pane 終端機、資料夾瀏覽、推播通知(含傳送測試通知)與用量。</li>
       <li>在 App 裡更新 herdr 後，Windows 沒有不中斷的接手，請在電腦上重新啟動 herdr 再測試連線。</li>
     </ul>
 
     <h2>推播通知怎麼運作?要裝什麼?</h2>
     <ul>
-      <li>需要登入會員(免費)。SSH 主機要是 macOS 或 Linux(需要 <code>sh</code> 與 <code>curl</code>);透過主機服務連線的主機也可以。</li>
-      <li>到「Hosts」分頁、那台主機首頁的「Host Notifications」開啟通知(還沒登入會員時會先請你登入)。經你同意後，Purrdr 會在主機執行 <code>herdr plugin install</code> 安裝一個小型 herdr 外掛(公開原始碼:<code>raychiutw/purrdr.host</code>),並在 <code>~/.purrdr/</code> 寫入這支裝置的配對檔。</li>
+      <li>需要登入會員(免費),電腦要裝好主機服務。</li>
+      <li>到「Settings」分頁、點那台主機，在「Host Notifications」開啟通知(還沒登入會員時會先請你登入)。經你同意後，Purrdr 會在主機執行 <code>herdr plugin install</code> 安裝一個小型 herdr 外掛(公開原始碼:<code>raychiutw/purrdr.host</code>),並在 <code>~/.purrdr/</code> 寫入這支裝置的配對檔。</li>
       <li>Agent 需要你時，外掛只送出 workspace 名稱、狀態與 pane id 給 Purrdr 的伺服器，再由 Apple 推播到你的裝置;對話內容不會送出。點通知會直接打開那個聊天。</li>
       <li>關掉通知或刪除主機時，Purrdr 會移除這支裝置的配對;最後一支裝置關掉時，也會移除 Purrdr 安裝的外掛。</li>
       <li>Demo 模式不能推播，請先加入你自己的主機。</li>
@@ -76,7 +76,7 @@
     <p>目前這個版本不提供訂閱,所有功能都免費使用。日後若推出 Purrdr Plus,管理、取消與恢復購買的方式會寫在這一頁。</p>
 
     <h2>刪除會員與資料</h2>
-    <p>帳號鈕 → 帳號頁最下面的「Delete Member」會立即刪除會員、推播配對與同步的主機。詳見<a href="../privacy/">隱私權政策</a>。</p>
+    <p>「Settings」分頁 → 帳號卡 → 帳號頁最下面的「Delete Member」會立即刪除會員、推播配對與同步的主機。詳見<a href="../privacy/">隱私權政策</a>。</p>
 
     <h2>聯絡我們</h2>
     <p>Email:<a href="mailto:lean.lean@gmail.com">lean.lean@gmail.com</a></p>
@@ -84,22 +84,23 @@
 
   <section lang="en" id="en">
     <h1>Support</h1>
-    <p>Can’t find your answer? Email <a href="mailto:lean.lean@gmail.com">lean.lean@gmail.com</a>. If you can, paste in “Copy Diagnostics” (account button at the top right → Support section) (just the app and iOS versions, device type, number of hosts, and herdr version — no host names, addresses, or conversations).</p>
+    <p>Can’t find your answer? Email <a href="mailto:lean.lean@gmail.com">lean.lean@gmail.com</a>. If you can, paste in “Copy Diagnostics” (Settings tab → Support) (just the app and iOS versions, device type, number of hosts, and herdr version — no host names, addresses, or conversations).</p>
 
     <h2>What do I need?</h2>
     <ul>
       <li>An iPhone or iPad on iOS or iPadOS 26 or later.</li>
       <li>A computer (macOS, Linux, or Windows) running <a href="https://herdr.dev">herdr</a> 0.9.5 or later, with your coding agents running in herdr.</li>
-      <li>SSH access from your iPhone or iPad to that computer: Tailscale SSH (no keys or passwords) or OpenSSH.</li>
+      <li>The <a href="../host-service/">Purrdr host service</a> on that computer. For hosts added over SSH, the app can install it after you agree.</li>
+      <li>A way to reach the computer from your iPhone or iPad: SSH (Tailscale SSH or OpenSSH), or the host service’s HTTPS address (for example on your Tailscale network).</li>
       <li>Notifications are optional and need a free member account (Sign in with Apple or Google). Chat and the terminal need no account.</li>
     </ul>
-    <p>Not ready yet? Tap “Start Demo Mode” (the text link under “Add Host”) the first time you open the app, or turn on “Demo Mode” in the account button → General — the sample hosts have sample conversations, so you can try every screen first.</p>
+    <p>Not ready yet? Tap “Start Demo Mode” (the text link under “Add Host”) the first time you open the app, or turn on “Demo Mode” in the Settings tab — the sample hosts have sample conversations, so you can try every screen first.</p>
 
     <h2>Connecting with Tailscale SSH</h2>
     <ol>
       <li>Install Tailscale on the computer and on your iPhone or iPad, signed in to the same tailnet.</li>
       <li>Turn on Tailscale SSH on the computer (for example <code>tailscale set --ssh</code>) and make sure your tailnet’s SSH rules let your device log in as the user you want. According to Tailscale’s documentation, the Tailscale SSH server runs on Linux and macOS (on macOS, the open-source <code>tailscaled</code> variant); on Windows, use OpenSSH instead.</li>
-      <li>In Purrdr, open the Hosts tab and tap “+” at the top right, choose Tailscale SSH, and enter the host’s Tailscale name or IP and your user name.</li>
+      <li>In Purrdr, open the Settings tab and tap “+” at the top right, choose Tailscale SSH, and enter the host’s Tailscale name or IP and your user name.</li>
       <li>On the first connection, check and confirm the host key fingerprint. If it ever changes, Purrdr stops and asks you.</li>
     </ol>
     <p>If your tailnet’s SSH rule uses check mode, Purrdr asks you to finish Tailscale’s re-authentication in the browser, then continues.</p>
@@ -122,15 +123,14 @@
     <h2>How well are Windows hosts supported?</h2>
     <ul>
       <li>Connect over OpenSSH; Purrdr runs commands with PowerShell, so Git Bash isn’t needed.</li>
-      <li>Works: the agent list, chat, answering questions, sending prompts and images, pane terminals, browsing folders, push notifications (including the test notification), host themes, and Claude usage.</li>
-      <li>Not yet: the Codex launcher and Antigravity plan usage (you’ll see “This isn’t available on Windows hosts yet.”).</li>
+      <li>Works: the agent list, chat, answering questions, sending prompts and images, pane terminals, browsing folders, push notifications (including the test notification), and usage.</li>
       <li>After updating herdr from the app, Windows has no seamless handoff — restart herdr on the computer, then test the connection again.</li>
     </ul>
 
     <h2>How do notifications work? What gets installed?</h2>
     <ul>
-      <li>You need a free member account. SSH hosts must be macOS or Linux (with <code>sh</code> and <code>curl</code>); hosts connected through the host service work too.</li>
-      <li>Turn on notifications in “Host Notifications” on that host’s page in the Hosts tab (if you’re not signed in, you’ll be asked to sign in first). With your consent, Purrdr runs <code>herdr plugin install</code> on the host to add a small herdr plugin (open source: <code>raychiutw/purrdr.host</code>) and writes this device’s pairing file under <code>~/.purrdr/</code>.</li>
+      <li>You need a free member account, and the computer needs the host service.</li>
+      <li>Turn on notifications in “Host Notifications” on that host’s page in the Settings tab (if you’re not signed in, you’ll be asked to sign in first). With your consent, Purrdr runs <code>herdr plugin install</code> on the host to add a small herdr plugin (open source: <code>raychiutw/purrdr.host</code>) and writes this device’s pairing file under <code>~/.purrdr/</code>.</li>
       <li>When an agent needs you, the plugin sends only the workspace name, the status, and the pane ID to Purrdr’s server, and Apple delivers the notification to your device. Conversation content is never sent. Tapping the notification opens that chat.</li>
       <li>Turning notifications off or removing the host removes this device’s pairing; when the last device turns them off, the plugin Purrdr installed is removed too.</li>
       <li>Demo Mode can’t send notifications — add your own host first.</li>
