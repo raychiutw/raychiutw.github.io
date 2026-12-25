@@ -1,6 +1,6 @@
 # Purrdr host service installer
 
-> The Purrdr host service lets the Purrdr iOS app reach herdr (and its coding agents) on a user's computer over HTTPS through Tailscale Serve. This file is for AI agents that install it on the user's behalf.
+> The Purrdr host service lets the Purrdr iOS app reach herdr (and its coding agents) on a user's computer, through a relay (Relay Mode) or over HTTPS with Tailscale Serve. This file is for AI agents that install it on the user's behalf.
 
 Human-readable version: https://raychiutw.github.io/purrdr/host-service/#install-options
 
@@ -8,7 +8,7 @@ Human-readable version: https://raychiutw.github.io/purrdr/host-service/#install
 
 - macOS, Linux (x86_64 or ARM64) or Windows (x86_64). No sudo or administrator needed.
 - herdr 0.9.5 or later running on the computer.
-- Tailscale installed and signed in, with MagicDNS and HTTPS Certificates turned on in the Tailscale admin console (DNS page).
+- Only for the Tailscale connection: Tailscale installed and signed in, with MagicDNS and HTTPS Certificates turned on in the Tailscale admin console (DNS page).
 
 ## Install
 
@@ -22,6 +22,8 @@ Windows (PowerShell; `irm | iex` cannot take options, so use a scriptblock):
 
 Without options the same one-liner (`... | sh`) installs interactively when a terminal is available.
 
+The install never touches Tailscale.
+
 ## Options and environment variables
 
 Order of precedence: option > PURRDR_* environment variable > previous install > default.
@@ -29,18 +31,13 @@ Order of precedence: option > PURRDR_* environment variable > previous install >
 | Option | Environment variable | Default | Meaning |
 |---|---|---|---|
 | `--port <port>` | `PURRDR_PORT` | 47820 | Local port (127.0.0.1). 0 is rejected. |
-| `--https-port <port>` | `PURRDR_HTTPS_PORT` | 443 | HTTPS port exposed to the tailnet by Tailscale Serve. 0 is rejected. |
 | `--session <name>` | `PURRDR_SESSION` | herdr default session | Named herdr session. |
 | `--auto-update`, `--no-auto-update` | `PURRDR_AUTO_UPDATE=1\|0` | on | Automatic updates. |
 | `--path`, `--no-path` | `PURRDR_ADD_TO_PATH=1\|0` | add | Add `bin/` to the user PATH. |
 | `--yes` | `PURRDR_YES=1` | no | Do not ask; answer yes to every question. |
-| `--json` | (none) | no | Print one JSON object and never ask. Still needs `--yes` to agree to the certificate notice. |
+| `--json` | (none) | no | Print one JSON object and never ask. |
 
-Pass options on macOS/Linux with `curl ... | sh -s -- --https-port 9443`, or with environment variables placed before `sh`: `curl ... | PURRDR_HTTPS_PORT=9443 sh -s --`. On Windows: `$env:PURRDR_HTTPS_PORT=9443; irm .../install.ps1 | iex`.
-
-## HTTPS port
-
-If no HTTPS port is given and 443 is used by another `tailscale serve` service, the installer picks the first free port from 443, 8443, 9443, 10000, 10443 and explains who holds the others (setting source `suggested`, plus a warning). It fails with `https_port_taken` only when a port the user explicitly chose is taken (or all candidates are).
+Pass options on macOS/Linux with `curl ... | sh -s -- --session work`, or with environment variables placed before `sh`: `curl ... | PURRDR_SESSION=work sh -s --`. On Windows: `$env:PURRDR_SESSION='work'; irm .../install.ps1 | iex`.
 
 ## When it asks, and how to avoid it
 
@@ -48,20 +45,14 @@ With a terminal, the installer prints a summary of the settings (with where each
 
 It never asks when any of these is true: no terminal on stdin/stdout, the `CI` environment variable is set, `--yes` or `PURRDR_YES=1`, or `--json`. Agents should always pass `--json --yes` (after getting the user's consent, see below). The installer does not detect AI agents specifically.
 
-## Certificate consent
-
-HTTPS Certificates put the computer's Tailscale name (for example `studio.tail1234.ts.net`) in public Certificate Transparency logs. The installer needs consent only the first time or when the machine name changes. When it cannot ask and `--yes` is absent, it stops before changing anything and fails with `consent_required`. Tell the user the name will become public, and only pass `--yes` after they agree.
-
 ## --json output
 
 Success:
 
     {
       "ok": true,
-      "https_address": "https://my-mac.tailnet.ts.net:8443",
       "settings": {
         "port": {"value": 47820, "source": "default"},
-        "https_port": {"value": 8443, "source": "suggested"},
         "herdr_session": {"value": null, "source": "default"},
         "auto_update": {"value": true, "source": "default"},
         "add_to_path": {"value": true, "source": "default"}
@@ -70,7 +61,7 @@ Success:
       "pair_command": "<full path to purrdr-host-service> pair"
     }
 
-`source` is one of `argument`, `environment`, `previous`, `default`, `suggested`, `prompt`.
+`source` is one of `argument`, `environment`, `previous`, `default`, `prompt`.
 
 Failure (also carries `settings`: the part resolved so far):
 
@@ -78,16 +69,7 @@ Failure (also carries `settings`: the part resolved so far):
 
 `error.kind` values:
 
-- `tailscale_missing`: Tailscale is not installed.
-- `tailscale_not_running`: Tailscale is installed but not running or not signed in.
-- `magic_dns_disabled`: turn on MagicDNS in the Tailscale admin console.
-- `https_certificates_disabled`: turn on HTTPS Certificates in the Tailscale admin console.
-- `serve_failed`: `tailscale serve` could not be set up.
-- `declined`: the user chose Cancel or answered no.
-- `consent_required`: certificate consent needed; rerun with `--yes` after the user agrees.
-- `https_port_taken`: an explicitly chosen HTTPS port (or every candidate) is in use; choose another with `--https-port`.
-- `serve_changed`: the `tailscale serve` entry for the HTTPS port is no longer what the installer set; it was left unchanged.
-- `tailscale_error`: Tailscale returned an error.
+- `declined`: the user chose Cancel.
 - `autostart_failed`: could not set the service to start at login.
 - `not_installed`: the host service is not installed.
 - `io_error`: a file or system error.
@@ -97,15 +79,17 @@ Failure (also carries `settings`: the part resolved so far):
 
 ## Error handling
 
-Read `error.message` (it states what happened and why) and fix the cause (for example turn on a Tailscale setting), then run `rerun_command` exactly as given, adding any options you still need. Do not retry blindly: `consent_required` needs the user's agreement, `https_port_taken` needs a different port.
+Read `error.message` (it states what happened and why), fix the cause, then run `rerun_command` exactly as given, adding any options you still need. Do not retry blindly.
 
 ## After installing
 
-- Show the user `https_address` (it includes the port when it is not 443).
-- Pair the iPhone/iPad: run `purrdr pair` (or `pair_command`, which uses the full path) on the computer; it shows a QR code, the HTTPS address and a one-time pairing code. `purrdr pair --read-only` makes a watch-only device. Open a new terminal first if `purrdr` is not found yet (PATH change), or run `pair_command`.
+- Open a new terminal if `purrdr` is not found yet (PATH change), or run `pair_command`.
+- Choose how devices connect. Relay Mode: `purrdr relay set` (the user pastes the setup code from the app). Tailscale: `purrdr tailscale set --json`, then the user runs `purrdr pair --wait`.
+- `purrdr tailscale set` puts the computer's Tailscale name (for example `studio.tail1234.ts.net`) in public Certificate Transparency logs. Tell the user the name will become public, and only pass `--yes` after they agree; without it, `--json` fails with `consent_required`. Success is `{"ok": true, "https_address": "...", "https_port": 443, "warnings": []}`. Errors: `tailscale_missing`, `tailscale_not_running`, `magic_dns_disabled`, `https_certificates_disabled`, `serve_failed`, `consent_required`, `https_port_taken` (the message suggests another `--https-port`), `serve_changed`, `tailscale_error`.
+- Pair the iPhone/iPad: ask the user to run `purrdr pair --wait` (or `pair_command` with `--wait`, which uses the full path) in their own terminal on the computer, not in your non-interactive shell; it shows a QR code, the HTTPS address and a one-time pairing code, then waits. The phone shows a 6-digit code to type on that screen (or on an already paired device), so the screen must stay open until the device is paired. `purrdr pair --read-only --wait` makes a watch-only device. Open a new terminal first if `purrdr` is not found yet (PATH change), or run `pair_command`.
 - Other commands: `purrdr status`, `purrdr devices`, `purrdr revoke <device id>`, `purrdr update [--check] [--yes]`, `purrdr version`, `purrdr uninstall`.
 
 ## Changing settings later
 
 - Auto update: `purrdr auto-update on` or `purrdr auto-update off`.
-- Anything else: rerun `purrdr install --<option>` (for example `purrdr install --https-port 9443`). Paired devices are kept. Unspecified settings keep their previous values.
+- Anything else: rerun `purrdr install --<option>` (for example `purrdr install --session work`). Paired devices are kept. Unspecified settings keep their previous values.

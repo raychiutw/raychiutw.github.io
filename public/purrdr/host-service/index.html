@@ -20,16 +20,14 @@
 
   <section lang="zh-Hant" id="zh">
     <h1>Purrdr 主機服務</h1>
-    <p>主機服務讓 Purrdr 以 <strong>HTTPS</strong> 連到你的電腦，不需要在電腦上開 SSH。它只在電腦本機(127.0.0.1)接受連線，由 Tailscale 的 <code>tailscale serve</code> 提供只在你的 tailnet 內連得到的 HTTPS 位址;憑證與加密都由 Tailscale 處理，不經過 Purrdr 的伺服器。</p>
+    <p>主機服務讓 Purrdr 連到你的電腦，不需要在電腦上開 SSH。裝好後自己選連線方式:<strong>中繼模式</strong>(不必開放連入)，或 <strong>Tailscale</strong>(以 <code>tailscale serve</code> 提供只在你的 tailnet 內連得到的 HTTPS 位址;憑證與加密都由 Tailscale 處理)。</p>
 
     <h2>需要準備什麼?</h2>
     <ul>
       <li>macOS(Apple 晶片或 Intel)、Linux(x86_64 或 ARM64)或 Windows(x86_64)。</li>
       <li>電腦上執行著 <a href="https://herdr.dev">herdr</a> 0.9.5 以上。</li>
-      <li>電腦與 iPhone／iPad 都安裝 Tailscale 並登入同一個 tailnet。</li>
-      <li>在 <a href="https://login.tailscale.com/admin/dns">Tailscale 管理主控台的 DNS 頁</a>開啟 <strong>MagicDNS</strong> 與 <strong>HTTPS Certificates</strong>。</li>
+      <li>用 Tailscale 連線才需要:電腦與 iPhone／iPad 都安裝 Tailscale 並登入同一個 tailnet,且在 <a href="https://login.tailscale.com/admin/dns">Tailscale 管理主控台的 DNS 頁</a>開啟 <strong>MagicDNS</strong> 與 <strong>HTTPS Certificates</strong>。</li>
     </ul>
-    <p>開啟 HTTPS Certificates 後，電腦的名稱(例如 <code>studio.tail1234.ts.net</code>)會寫進公開的 Certificate Transparency 紀錄。名稱含有不想公開的資訊時，先在 Tailscale 改名。安裝程式也會提醒並徵求你同意(不詢問的安裝要加 <code>--yes</code> 表示同意，見<a href="#install-options">安裝參數</a>)。</p>
 
     <h2>安裝</h2>
     <p>在電腦上開終端機，執行一行指令(不需要 sudo 或系統管理員):</p>
@@ -37,11 +35,16 @@
     <pre><code>curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | sh</code></pre>
     <h3>Windows(PowerShell)</h3>
     <pre><code>irm https://github.com/raychiutw/purrdr.host/releases/latest/download/install.ps1 | iex</code></pre>
-    <p>指令會下載這台電腦適用的版本，以 SHA-256 檢查碼驗證(不符就停止、不留下檔案),再執行 <code>purrdr-host-service install</code>:檢查 Tailscale 設定、把程式放到 <code>~/.purrdr/host-service/</code>、設定 <code>tailscale serve</code>,並在登入後自動啟動(macOS 是 LaunchAgent,Linux 是 systemd user service,Windows 是登入時執行)。0.6.0 起也會把 <code>purrdr-host-service</code> 加進使用者的 PATH:裝完<strong>重開終端機</strong>就能直接打 <code>purrdr-host-service</code>(不想改 PATH 時安裝加 <code>--no-path</code>)。</p>
+    <p>指令會下載這台電腦適用的版本，以 SHA-256 檢查碼驗證(不符就停止、不留下檔案),再執行 <code>purrdr-host-service install</code>:把程式放到 <code>~/.purrdr/host-service/</code>,並在登入後自動啟動(macOS 是 LaunchAgent,Linux 是 systemd user service,Windows 是登入時執行)。安裝不碰 Tailscale,也會把 <code>purrdr</code> 指令加進使用者的 PATH:裝完<strong>重開終端機</strong>就能直接打 <code>purrdr</code>(不想改 PATH 時安裝加 <code>--no-path</code>)。</p>
     <p>macOS 版以 Apple Developer ID 簽章。Windows 版沒有程式碼簽章，Windows 可能顯示 SmartScreen 警告。</p>
     <p>要指定埠或 herdr 的具名 session:macOS／Linux 用 <code>curl -fsSL …/install.sh | sh -s -- --port 47820 --session work</code>;Windows 用 <code>&amp; ([scriptblock]::Create((irm …/install.ps1))) --port 47820 --session work</code>。要安裝特定版本，先設環境變數 <code>PURRDR_HOST_SERVICE_VERSION</code>(例如 <code>0.1.0</code>)。</p>
-    <h3>與其他 tailscale serve 服務並存</h3>
-    <p>主機服務預設使用 HTTPS 443。如果這台電腦的 443 已經被其他工具的 <code>tailscale serve</code> 使用，安裝程式不會更動它：沒指定埠時會自動改用第一個可用的埠(依序 443、8443、9443、10000、10443)並說明原因，最後印出 HTTPS 位址。也可以自己指定埠：macOS／Linux 用 <code>curl -fsSL …/install.sh | sh -s -- --https-port 8443</code>;Windows 用 <code>&amp; ([scriptblock]::Create((irm …/install.ps1))) --https-port 8443</code>。位址會帶上埠號(例如 <code>https://my-mac.tailnet.ts.net:8443</code>),配對的 QR code 與在 Purrdr 輸入的位址都要包含它。之後再執行安裝指令(更新)會沿用同一個埠，解除安裝只關掉主機服務自己的埠。</p>
+    <h2 id="connect">裝好後設定連線</h2>
+    <p>重開終端機，依你要的連線方式執行:</p>
+    <ul>
+      <li>中繼模式:<code>purrdr relay set</code>,貼上 App 給的設定碼。</li>
+      <li>Tailscale(HTTPS):<code>purrdr tailscale set</code>,再執行 <code>purrdr pair --wait</code> 配對。</li>
+    </ul>
+    <p><code>purrdr tailscale set</code> 第一次(或電腦名稱改變時)會問你一次:電腦的 Tailscale 名稱(例如 <code>studio.tail1234.ts.net</code>)會寫進公開的 Certificate Transparency 紀錄,輸入 <code>y</code> 同意。名稱含有不想公開的資訊時，先在 Tailscale 改名。預設使用 HTTPS 443;如果 443 已被其他工具的 <code>tailscale serve</code> 使用，它不會更動那個服務,而是停下來並列出改用別的埠的指令(<code>purrdr tailscale set --https-port 8443</code>)。位址非 443 時要帶上埠號(例如 <code>https://my-mac.tailnet.ts.net:8443</code>)。<code>purrdr tailscale status</code> 查看狀態,<code>purrdr tailscale off</code> 取消。</p>
     <p>安裝失敗時，訊息會說明發生什麼與原因，最後一行 <code>Next:</code> 是下一步要執行的完整指令。</p>
     <p>也可以從 <a href="https://github.com/raychiutw/purrdr.host/releases">GitHub Releases</a> 手動下載壓縮檔(附 <code>SHA256SUMS</code>),解壓後執行 <code>purrdr-host-service install</code>。</p>
 
@@ -51,40 +54,38 @@
       <thead><tr><th>參數</th><th>環境變數</th><th>預設值</th><th>說明</th></tr></thead>
       <tbody>
         <tr><td><code>--port &lt;埠&gt;</code></td><td><code>PURRDR_PORT</code></td><td>47820</td><td>主機服務在本機(127.0.0.1)聽的埠。不接受 0。</td></tr>
-        <tr><td><code>--https-port &lt;埠&gt;</code></td><td><code>PURRDR_HTTPS_PORT</code></td><td>443</td><td>經 Tailscale Serve 對 tailnet 公開的 HTTPS 埠，決定 Purrdr 連的網址。不接受 0。</td></tr>
         <tr><td><code>--session &lt;名稱&gt;</code></td><td><code>PURRDR_SESSION</code></td><td>herdr 預設 session</td><td>要連的 herdr 具名 session。</td></tr>
         <tr><td><code>--auto-update</code>、<code>--no-auto-update</code></td><td><code>PURRDR_AUTO_UPDATE=1|0</code></td><td>開(1)</td><td>是否自動更新。</td></tr>
         <tr><td><code>--path</code>、<code>--no-path</code></td><td><code>PURRDR_ADD_TO_PATH=1|0</code></td><td>加入(1)</td><td>是否把 <code>bin/</code> 加進使用者的 PATH。</td></tr>
         <tr><td><code>--yes</code></td><td><code>PURRDR_YES=1</code></td><td>否</td><td>不要求確認，視為同意所有問題。</td></tr>
-        <tr><td><code>--json</code></td><td>(無)</td><td>否</td><td>只印一個 JSON 物件、不詢問;同意憑證公開仍要另外加 <code>--yes</code>。</td></tr>
+        <tr><td><code>--json</code></td><td>(無)</td><td>否</td><td>只印一個 JSON 物件、不詢問。</td></tr>
       </tbody>
     </table>
-    <h3>HTTPS 埠的建議值</h3>
-    <p>沒指定 HTTPS 埠、而 443 已被其他工具的 <code>tailscale serve</code> 使用時，安裝程式不會更動它，而是依序嘗試 443、8443、9443、10000、10443,挑第一個空的，並說明是誰占用了其他的埠。你<strong>明確指定</strong>的埠被占用才會報錯。位址會帶上埠號(例如 <code>https://my-mac.tailnet.ts.net:8443</code>)。</p>
     <h3>互動安裝</h3>
     <p>在終端機執行時，安裝程式先列出這次要套用的設定與每項的來源，再問一次：<code>1) Install with these settings</code>(已安裝過時是 <code>Keep current settings</code>)、<code>2) Customize</code> 逐項調整、<code>3) Cancel</code> 取消。</p>
     <h3>不詢問的安裝</h3>
-    <p>符合下列任一條件就不會詢問：沒有終端機、設了 <code>CI</code> 環境變數、加了 <code>--yes</code>(或 <code>PURRDR_YES=1</code>)、加了 <code>--json</code>。公開憑證(Certificate Transparency)只在第一次安裝或電腦名稱改變時需要你同意;不詢問又沒有 <code>--yes</code> 時，安裝會在改動任何東西之前停止，並告訴你加 <code>--yes</code> 重跑。</p>
+    <p>符合下列任一條件就不會詢問：沒有終端機、設了 <code>CI</code> 環境變數、加了 <code>--yes</code>(或 <code>PURRDR_YES=1</code>)、加了 <code>--json</code>。</p>
     <h3>帶參數安裝</h3>
     <p>macOS、Linux:</p>
-    <pre><code>curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | sh -s -- --https-port 9443
-curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | PURRDR_HTTPS_PORT=9443 sh -s --</code></pre>
+    <pre><code>curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | sh -s -- --session work
+curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | PURRDR_SESSION=work sh -s --</code></pre>
     <p>Windows(PowerShell):</p>
-    <pre><code>$env:PURRDR_HTTPS_PORT=9443; irm https://github.com/raychiutw/purrdr.host/releases/latest/download/install.ps1 | iex</code></pre>
+    <pre><code>$env:PURRDR_SESSION='work'; irm https://github.com/raychiutw/purrdr.host/releases/latest/download/install.ps1 | iex</code></pre>
     <h3>之後要修改</h3>
     <ul>
       <li>自動更新：<code>purrdr auto-update on</code> 或 <code>purrdr auto-update off</code>。</li>
-      <li>其他設定：重跑 <code>purrdr install --&lt;參數&gt;</code>,例如 <code>purrdr install --https-port 9443</code>。已配對的裝置會保留。</li>
+      <li>其他設定：重跑 <code>purrdr install --&lt;參數&gt;</code>,例如 <code>purrdr install --session work</code>。已配對的裝置會保留。HTTPS 埠用 <code>purrdr tailscale set --https-port &lt;埠&gt;</code>。</li>
     </ul>
     <h3>給 AI agent 與腳本</h3>
-    <p>加 <code>--json</code> 會印出一個 JSON 物件。成功時有 <code>ok</code>、<code>https_address</code>、<code>settings</code>(每項是 <code>{value, source}</code>,<code>source</code> 為 <code>argument</code>、<code>environment</code>、<code>previous</code>、<code>default</code>、<code>suggested</code>(自動換用建議的 HTTPS 埠)或 <code>prompt</code>)、<code>warnings</code> 與 <code>pair_command</code>;失敗時有 <code>ok: false</code>、<code>error</code>(<code>kind</code> 與 <code>message</code>)、<code>rerun_command</code>,以及已解析到的部分 <code>settings</code>。完整說明見 <a href="llms.txt">llms.txt</a>(英文)。</p>
+    <p>加 <code>--json</code> 會印出一個 JSON 物件。成功時有 <code>ok</code>、<code>settings</code>(每項是 <code>{value, source}</code>,<code>source</code> 為 <code>argument</code>、<code>environment</code>、<code>previous</code>、<code>default</code> 或 <code>prompt</code>)、<code>warnings</code> 與 <code>pair_command</code>;失敗時有 <code>ok: false</code>、<code>error</code>(<code>kind</code> 與 <code>message</code>)、<code>rerun_command</code>,以及已解析到的部分 <code>settings</code>。完整說明見 <a href="llms.txt">llms.txt</a>(英文)。</p>
 
     <h2 id="pair">配對 iPhone／iPad</h2>
     <p>0.10.0 起可以打短指令 <code>purrdr</code>(<code>purrdr help</code> 列出所有指令)。更舊的版本請把下面的 <code>purrdr</code> 換成 <code>purrdr-host-service</code>;自動更新到 0.10.0 的主機在服務重新啟動後就有 <code>purrdr</code>。</p>
     <ol>
-      <li>在電腦上執行 <code>purrdr pair</code>。0.6.0 以前的安裝(或加了 <code>--no-path</code>)不在 PATH,要用完整路徑:macOS／Linux 是 <code>~/.purrdr/host-service/bin/purrdr-host-service pair</code>,Windows PowerShell 是 <code>&amp; &quot;$HOME\.purrdr\host-service\bin\purrdr-host-service.exe&quot; pair</code>。畫面會顯示 QR code、HTTPS 位址與一次性配對碼。</li>
-      <li>用 iPhone 的「相機」App 掃 QR code,或在 Purrdr 的「⋯ → Hosts → +」選 HTTPS,輸入位址與配對碼。</li>
-      <li>只想讓這支裝置看、不能操作：改用 <code>purrdr pair --read-only</code>。</li>
+      <li>在電腦上執行 <code>purrdr pair --wait</code>。0.6.0 以前的安裝(或加了 <code>--no-path</code>)不在 PATH,要用完整路徑:macOS／Linux 是 <code>~/.purrdr/host-service/bin/purrdr-host-service pair --wait</code>,Windows PowerShell 是 <code>&amp; &quot;$HOME\.purrdr\host-service\bin\purrdr-host-service.exe&quot; pair --wait</code>。畫面會顯示 QR code、HTTPS 位址與一次性配對碼。這支裝置配對完成之前,不要關掉這個畫面。</li>
+      <li>用 iPhone 的「相機」App 掃 QR code,或在 Purrdr 的「Settings」分頁右上角的「＋」選 HTTPS,輸入位址與配對碼。</li>
+      <li>iPhone 會顯示 6 位數驗證碼。在電腦的這個畫面輸入它,或在已經配對的裝置上打開 Purrdr 輸入。</li>
+      <li>只想讓這支裝置看、不能操作：改用 <code>purrdr pair --read-only --wait</code>。</li>
     </ol>
     <p>列出已配對的裝置：<code>purrdr devices</code>;撤銷一支裝置：<code>purrdr revoke &lt;裝置 ID&gt;</code>。不在 PATH 時同樣用完整路徑，例如 Windows 的 <code>&amp; &quot;$HOME\.purrdr\host-service\bin\purrdr-host-service.exe&quot; devices</code>。在 Purrdr 刪除這台主機時，也會撤銷這支裝置。</p>
 
@@ -102,25 +103,34 @@ curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/ins
     <h2>查看狀態與解除安裝</h2>
     <ul>
       <li>狀態：<code>purrdr status</code>(是否安裝、HTTPS 位址、herdr 是否在執行)。</li>
+      <li>在 App 移除：SSH 主機到主機頁的「主機服務」,點「移除主機服務」;刪除主機時也可以選「移除主機」並一併移除。HTTPS 主機沒有這個入口,請在電腦上手動移除(下一行)。</li>
       <li>解除安裝：<code>purrdr uninstall</code>。會停止自動啟動、移除 <code>tailscale serve</code> 設定與 <code>~/.purrdr/host-service/</code>,電腦回到安裝前的狀態。</li>
     </ul>
 
+    <h2 id="upgrade-0-56">升級到 Purrdr 0.56.0</h2>
+    <p>0.56.0 起，<strong>每台主機都必須安裝主機服務</strong>,SSH 與 HTTPS 主機能用的功能一樣。SSH 只剩下「連線的通道」:App 經 SSH 連到主機服務，之後與 HTTPS 走同一套。舊版靠腳本直接操作主機的做法已移除，主機服務不夠新時 App 不會退回 SSH。</p>
+    <ol>
+      <li>在手機把 Purrdr 更新到 0.56.0。</li>
+      <li>打開 App，每台舊主機會各問你<strong>一次</strong>。畫面會寫明這台主機會改什麼:主機服務、自動啟動與 Claude Code hook。你同意後，App 會自動完成安裝，不用在電腦上照文件做。SSH 主機登入成功就完成配對，不必掃 QR code;不想設定 Tailscale 也可以安裝。</li>
+      <li>已經裝了主機服務的 HTTPS 主機，版本低於 0.19.0 時一樣會請你同意更新(0.19.0 是 0.56.0 要求的最低版本;0.61.0 起最低是 0.29.1)。更新前會告知有沒有 Agent 正在工作;更新失敗會自動退回原本的版本。</li>
+      <li>同一台電腦若用兩種連線方式各加過一次，App 會問你要不要把它加成同一台主機的另一種連線方式。</li>
+    </ol>
+    <p>不能安裝主機服務的主機(沒有權限、公司規定禁止)在 0.56.0 不能再使用，App 會說明原因。所有修改都可以還原:<code>purrdr uninstall</code> 會把電腦恢復到安裝前的狀態。想先在電腦上自己裝，照上面「安裝」一節執行即可，之後 App 會直接認得。</p>
+
     <h2>透過 HTTPS 能做什麼?</h2>
-    <p>Agent 列表、聊天、送出 prompt、回答「需要你」與 Pane 終端機都可以用。登入 Shell 與檔案目前只有 SSH 連線方式提供。</p>
+    <p>Agent 列表、聊天、送出 prompt、回答「需要你」、Pane 終端機、檔案與用量，SSH 與 HTTPS 主機都一樣(0.56.0 起)。登入 Shell 仍直接走 SSH。</p>
   </section>
 
   <section lang="en" id="en">
     <h1>Purrdr Host Service</h1>
-    <p>The host service lets Purrdr connect to your computer over <strong>HTTPS</strong>, with no SSH server needed. It only accepts connections on the computer itself (127.0.0.1); Tailscale’s <code>tailscale serve</code> gives it an HTTPS address that’s reachable only inside your tailnet. Tailscale handles the certificate and encryption, and nothing goes through Purrdr’s servers.</p>
+    <p>The host service lets Purrdr connect to your computer, with no SSH server needed. After installing you choose how your devices connect: <strong>Relay Mode</strong> (no inbound access needed) or <strong>Tailscale</strong> (<code>tailscale serve</code> gives it an HTTPS address reachable only inside your tailnet; Tailscale handles the certificate and encryption).</p>
 
     <h2>What do I need?</h2>
     <ul>
       <li>macOS (Apple silicon or Intel), Linux (x86_64 or ARM64), or Windows (x86_64).</li>
       <li><a href="https://herdr.dev">herdr</a> 0.9.5 or later running on the computer.</li>
-      <li>Tailscale on both the computer and your iPhone or iPad, signed in to the same tailnet.</li>
-      <li><strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong> turned on in the <a href="https://login.tailscale.com/admin/dns">DNS page of the Tailscale admin console</a>.</li>
+      <li>Only for Tailscale: Tailscale on both the computer and your iPhone or iPad, signed in to the same tailnet, with <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong> turned on in the <a href="https://login.tailscale.com/admin/dns">DNS page of the Tailscale admin console</a>.</li>
     </ul>
-    <p>With HTTPS Certificates on, the computer’s name (like <code>studio.tail1234.ts.net</code>) is written to public Certificate Transparency logs. If the name contains anything you’d rather keep private, rename the machine in Tailscale first. The installer reminds you and asks before continuing (installs that can’t ask need <code>--yes</code> to agree; see <a href="#install-options-en">Install options</a>).</p>
 
     <h2>Installing</h2>
     <p>Open a terminal on the computer and run one command (no sudo or administrator needed):</p>
@@ -128,11 +138,16 @@ curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/ins
     <pre><code>curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | sh</code></pre>
     <h3>Windows (PowerShell)</h3>
     <pre><code>irm https://github.com/raychiutw/purrdr.host/releases/latest/download/install.ps1 | iex</code></pre>
-    <p>The command downloads the build for this computer, verifies its SHA-256 checksum (stopping without leaving files behind if it doesn’t match), and runs <code>purrdr-host-service install</code>, which checks your Tailscale settings, puts the program in <code>~/.purrdr/host-service/</code>, sets up <code>tailscale serve</code>, and starts it when you sign in (a LaunchAgent on macOS, a systemd user service on Linux, a sign-in entry on Windows). From 0.6.0 it also adds <code>purrdr-host-service</code> to your user PATH: <strong>open a new terminal</strong> after installing and type <code>purrdr-host-service</code> directly (install with <code>--no-path</code> to leave PATH alone).</p>
+    <p>The command downloads the build for this computer, verifies its SHA-256 checksum (stopping without leaving files behind if it doesn’t match), and runs <code>purrdr-host-service install</code>, which puts the program in <code>~/.purrdr/host-service/</code> and starts it when you sign in (a LaunchAgent on macOS, a systemd user service on Linux, a sign-in entry on Windows). The install does not touch Tailscale. It also adds the <code>purrdr</code> command to your user PATH: <strong>open a new terminal</strong> after installing and type <code>purrdr</code> directly (install with <code>--no-path</code> to leave PATH alone).</p>
     <p>The macOS build is signed with an Apple Developer ID. The Windows build isn’t code-signed, so Windows may show a SmartScreen warning.</p>
     <p>To choose a port or a named herdr session: on macOS and Linux, <code>curl -fsSL …/install.sh | sh -s -- --port 47820 --session work</code>; on Windows, <code>&amp; ([scriptblock]::Create((irm …/install.ps1))) --port 47820 --session work</code>. To install a specific version, set <code>PURRDR_HOST_SERVICE_VERSION</code> (for example <code>0.1.0</code>) first.</p>
-    <h3>Sharing tailscale serve with other services</h3>
-    <p>The host service uses HTTPS port 443 by default. If another tool on this computer already uses 443 with <code>tailscale serve</code>, the installer leaves it alone: when you haven’t chosen a port it switches to the first free one (443, 8443, 9443, 10000, 10443), explains why, and prints the final HTTPS address. You can also choose the port: on macOS and Linux, <code>curl -fsSL …/install.sh | sh -s -- --https-port 8443</code>; on Windows, <code>&amp; ([scriptblock]::Create((irm …/install.ps1))) --https-port 8443</code>. The address then includes the port (for example <code>https://my-mac.tailnet.ts.net:8443</code>), and so do the pairing QR code and any address you type in Purrdr. Running the install command again (updating) keeps the same port, and uninstalling only turns off the host service’s own port.</p>
+    <h2 id="connect-en">After installing, set up the connection</h2>
+    <p>Open a new terminal and run what matches how you want to connect:</p>
+    <ul>
+      <li>Relay Mode: <code>purrdr relay set</code>, then paste the setup code from the app.</li>
+      <li>Tailscale (HTTPS): <code>purrdr tailscale set</code>, then <code>purrdr pair --wait</code> to pair.</li>
+    </ul>
+    <p>The first time (or when the machine name changes), <code>purrdr tailscale set</code> asks you to agree that the computer’s Tailscale name (like <code>studio.tail1234.ts.net</code>) is written to public Certificate Transparency logs; type <code>y</code>. If the name contains anything you’d rather keep private, rename the machine in Tailscale first. It uses HTTPS port 443 by default; if another tool already uses 443 with <code>tailscale serve</code>, it leaves that alone and stops with the command for another port (<code>purrdr tailscale set --https-port 8443</code>). An address on a port other than 443 includes it (for example <code>https://my-mac.tailnet.ts.net:8443</code>). <code>purrdr tailscale status</code> shows the state and <code>purrdr tailscale off</code> removes it.</p>
     <p>If the install fails, the message says what happened and why, and its last <code>Next:</code> line is the full command to run next.</p>
     <p>You can also download an archive from <a href="https://github.com/raychiutw/purrdr.host/releases">GitHub Releases</a> (with <code>SHA256SUMS</code>), extract it, and run <code>purrdr-host-service install</code>.</p>
 
@@ -142,40 +157,38 @@ curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/ins
       <thead><tr><th>Option</th><th>Environment variable</th><th>Default</th><th>What it does</th></tr></thead>
       <tbody>
         <tr><td><code>--port &lt;port&gt;</code></td><td><code>PURRDR_PORT</code></td><td>47820</td><td>The port the host service listens on, on this computer only (127.0.0.1). 0 is not accepted.</td></tr>
-        <tr><td><code>--https-port &lt;port&gt;</code></td><td><code>PURRDR_HTTPS_PORT</code></td><td>443</td><td>The HTTPS port Tailscale Serve exposes to your tailnet; it decides the address Purrdr connects to. 0 is not accepted.</td></tr>
         <tr><td><code>--session &lt;name&gt;</code></td><td><code>PURRDR_SESSION</code></td><td>herdr’s default session</td><td>The named herdr session to connect to.</td></tr>
         <tr><td><code>--auto-update</code>, <code>--no-auto-update</code></td><td><code>PURRDR_AUTO_UPDATE=1|0</code></td><td>on (1)</td><td>Whether to update automatically.</td></tr>
         <tr><td><code>--path</code>, <code>--no-path</code></td><td><code>PURRDR_ADD_TO_PATH=1|0</code></td><td>add (1)</td><td>Whether to add <code>bin/</code> to your user PATH.</td></tr>
         <tr><td><code>--yes</code></td><td><code>PURRDR_YES=1</code></td><td>no</td><td>Don’t ask for confirmation; answers yes to every question.</td></tr>
-        <tr><td><code>--json</code></td><td>(none)</td><td>no</td><td>Prints one JSON object and never asks; it still needs <code>--yes</code> to agree to the certificate notice.</td></tr>
+        <tr><td><code>--json</code></td><td>(none)</td><td>no</td><td>Prints one JSON object and never asks.</td></tr>
       </tbody>
     </table>
-    <h3>The suggested HTTPS port</h3>
-    <p>When you don’t choose an HTTPS port and 443 is already used by another tool’s <code>tailscale serve</code>, the installer leaves that alone: it tries 443, 8443, 9443, 10000, then 10443, picks the first free one, and tells you what is using the others. It only fails if a port you <strong>explicitly</strong> chose is taken. The address then includes the port (for example <code>https://my-mac.tailnet.ts.net:8443</code>).</p>
     <h3>Interactive install</h3>
     <p>In a terminal, the installer first lists the settings it is about to use and where each came from, then asks once: <code>1) Install with these settings</code> (<code>Keep current settings</code> if already installed), <code>2) Customize</code> to go through them one by one, or <code>3) Cancel</code>.</p>
     <h3>Installing without questions</h3>
-    <p>It never asks when any of these is true: there is no terminal, the <code>CI</code> environment variable is set, you passed <code>--yes</code> (or <code>PURRDR_YES=1</code>), or you passed <code>--json</code>. Publishing the certificate (Certificate Transparency) needs your consent only the first time or when the computer’s name changes; when it can’t ask and there is no <code>--yes</code>, the install stops before changing anything and tells you to run again with <code>--yes</code>.</p>
+    <p>It never asks when any of these is true: there is no terminal, the <code>CI</code> environment variable is set, you passed <code>--yes</code> (or <code>PURRDR_YES=1</code>), or you passed <code>--json</code>.</p>
     <h3>Installing with options</h3>
     <p>macOS, Linux:</p>
-    <pre><code>curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | sh -s -- --https-port 9443
-curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | PURRDR_HTTPS_PORT=9443 sh -s --</code></pre>
+    <pre><code>curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | sh -s -- --session work
+curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/install.sh | PURRDR_SESSION=work sh -s --</code></pre>
     <p>Windows (PowerShell):</p>
-    <pre><code>$env:PURRDR_HTTPS_PORT=9443; irm https://github.com/raychiutw/purrdr.host/releases/latest/download/install.ps1 | iex</code></pre>
+    <pre><code>$env:PURRDR_SESSION='work'; irm https://github.com/raychiutw/purrdr.host/releases/latest/download/install.ps1 | iex</code></pre>
     <h3>Changing settings later</h3>
     <ul>
       <li>Auto update: <code>purrdr auto-update on</code> or <code>purrdr auto-update off</code>.</li>
-      <li>Anything else: run <code>purrdr install --&lt;option&gt;</code> again, for example <code>purrdr install --https-port 9443</code>. Paired devices are kept.</li>
+      <li>Anything else: run <code>purrdr install --&lt;option&gt;</code> again, for example <code>purrdr install --session work</code>. Paired devices are kept. For the HTTPS port use <code>purrdr tailscale set --https-port &lt;port&gt;</code>.</li>
     </ul>
     <h3>For AI agents and scripts</h3>
-    <p><code>--json</code> prints one JSON object. On success it has <code>ok</code>, <code>https_address</code>, <code>settings</code> (each one is <code>{value, source}</code>, where <code>source</code> is <code>argument</code>, <code>environment</code>, <code>previous</code>, <code>default</code>, <code>suggested</code> (an automatically chosen HTTPS port), or <code>prompt</code>), <code>warnings</code>, and <code>pair_command</code>; on failure it has <code>ok: false</code>, <code>error</code> (<code>kind</code> and <code>message</code>), <code>rerun_command</code>, and the <code>settings</code> resolved so far. The full reference is in <a href="llms.txt">llms.txt</a> (English).</p>
+    <p><code>--json</code> prints one JSON object. On success it has <code>ok</code>, <code>settings</code> (each one is <code>{value, source}</code>, where <code>source</code> is <code>argument</code>, <code>environment</code>, <code>previous</code>, <code>default</code>, or <code>prompt</code>), <code>warnings</code>, and <code>pair_command</code>; on failure it has <code>ok: false</code>, <code>error</code> (<code>kind</code> and <code>message</code>), <code>rerun_command</code>, and the <code>settings</code> resolved so far. The full reference is in <a href="llms.txt">llms.txt</a> (English).</p>
 
     <h2 id="pair-en">Pairing your iPhone or iPad</h2>
     <p>From 0.10.0 you can type the short command <code>purrdr</code> (<code>purrdr help</code> lists every command). On older versions, replace <code>purrdr</code> below with <code>purrdr-host-service</code>; hosts that updated themselves to 0.10.0 get <code>purrdr</code> once the service restarts.</p>
     <ol>
-      <li>On the computer, run <code>purrdr pair</code>. Installs older than 0.6.0 (or with <code>--no-path</code>) aren’t on PATH, so use the full path: <code>~/.purrdr/host-service/bin/purrdr-host-service pair</code> on macOS and Linux, or <code>&amp; &quot;$HOME\.purrdr\host-service\bin\purrdr-host-service.exe&quot; pair</code> in Windows PowerShell. It shows a QR code, the HTTPS address, and a one-time pairing code.</li>
-      <li>Scan the QR code with the iPhone Camera app, or in Purrdr go to “⋯ → Hosts → +”, choose HTTPS, and enter the address and pairing code.</li>
-      <li>For a device that can watch but not act, use <code>purrdr pair --read-only</code> instead.</li>
+      <li>On the computer, run <code>purrdr pair --wait</code>. Installs older than 0.6.0 (or with <code>--no-path</code>) aren’t on PATH, so use the full path: <code>~/.purrdr/host-service/bin/purrdr-host-service pair --wait</code> on macOS and Linux, or <code>&amp; &quot;$HOME\.purrdr\host-service\bin\purrdr-host-service.exe&quot; pair --wait</code> in Windows PowerShell. It shows a QR code, the HTTPS address, and a one-time pairing code. Don’t close that screen until this device is paired.</li>
+      <li>Scan the QR code with the iPhone Camera app, or in Purrdr go to the Settings tab, tap “+”, choose HTTPS, and enter the address and pairing code.</li>
+      <li>The iPhone shows a 6-digit code. Type it on that computer screen, or open Purrdr on a device you already paired and enter it there.</li>
+      <li>For a device that can watch but not act, use <code>purrdr pair --read-only --wait</code> instead.</li>
     </ol>
     <p>List paired devices with <code>purrdr devices</code>; revoke one with <code>purrdr revoke &lt;device ID&gt;</code>. If it isn’t on PATH, use the full path here too, for example <code>&amp; &quot;$HOME\.purrdr\host-service\bin\purrdr-host-service.exe&quot; devices</code> on Windows. Deleting the host in Purrdr also revokes that device.</p>
 
@@ -193,11 +206,22 @@ curl -fsSL https://github.com/raychiutw/purrdr.host/releases/latest/download/ins
     <h2>Status and uninstalling</h2>
     <ul>
       <li>Status: <code>purrdr status</code> (whether it’s installed, its HTTPS address, and whether herdr is running).</li>
+      <li>Remove from the app: for an SSH host, open the host page, then Host Service, then “Remove Host Service”. When deleting a host you can also remove its host service. HTTPS hosts have no button for this; remove it by hand on the computer (next line).</li>
       <li>Uninstall: <code>purrdr uninstall</code>. It stops the sign-in start, removes the <code>tailscale serve</code> setting and <code>~/.purrdr/host-service/</code>, and leaves the computer as it was before installing.</li>
     </ul>
 
+    <h2 id="upgrade-0-56-en">Upgrading to Purrdr 0.56.0</h2>
+    <p>From 0.56.0, <strong>every host must run the host service</strong>, and SSH and HTTPS hosts can do the same things. SSH is now just the way to reach it: the app connects to the host service over SSH and from there works the same as HTTPS. The old approach of operating the host directly with scripts has been removed, and the app does not fall back to SSH when the host service is too old.</p>
+    <ol>
+      <li>Update Purrdr to 0.56.0 on your phone.</li>
+      <li>Open the app. Each existing host asks you <strong>once</strong>. The screen says what will change on that host: the host service, automatic start, and the Claude Code hook. After you agree, the app installs everything for you; you don’t follow instructions on the computer. SSH hosts are paired as soon as login succeeds, with no QR code, and you can install without setting up Tailscale.</li>
+      <li>A host that already has the host service but below 0.19.0 asks for your approval to update too (0.19.0 is the minimum 0.56.0 needs; from 0.61.0 the minimum is 0.29.1). You are told beforehand if an agent is working, and a failed update rolls back to the previous version.</li>
+      <li>If you added the same computer once with each connection method, the app asks whether to add it to the same host as another connection method.</li>
+    </ol>
+    <p>A host that can’t run the host service (no permission, or company policy forbids it) can no longer be used with 0.56.0, and the app explains why. Everything can be undone: <code>purrdr uninstall</code> returns the computer to how it was before. To install it yourself first, follow “Installing” above; the app will recognize it.</p>
+
     <h2>What works over HTTPS?</h2>
-    <p>The Agent list, chats, sending prompts, answering “Needs You”, and Pane terminals all work. Login Shell and Files are currently available only with SSH.</p>
+    <p>The Agent list, chats, sending prompts, answering “Needs You”, Pane terminals, files, and usage work the same for SSH and HTTPS hosts (from 0.56.0). The login shell still goes straight over SSH.</p>
   </section>
 </main>
 <footer class="site">© 2026 Purrdr</footer>
