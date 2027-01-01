@@ -41,7 +41,7 @@ jobs:
 
       - name: Send Email
         continue-on-error: true
-        uses: dawidd6/action-send-mail@v3
+        uses: dawidd6/action-send-mail@v25
         with:
           server_address: smtp.gmail.com
           server_port: 465
@@ -49,6 +49,7 @@ jobs:
           password: ${{ secrets.GMAIL_APP_PASSWORD }}
           subject: "Ray's Notes 每日報告 - ${{ env.REPORT_DATE }}"
           to: lean.lean@gmail.com
+          # v12 起只接受完整信箱（user@example.com）或「名稱 <信箱>」，只有帳號名稱會失敗
           from: ${{ secrets.GMAIL_USERNAME }}
           html_body: file:///tmp/daily-report.html
 
