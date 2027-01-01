@@ -155,7 +155,7 @@ Key User 需求 → PM 建立 GitHub Issue
 
 #### 技術棧
 
-- 核心框架：Astro 6.x（static output mode），需 Node.js 22+
+- 核心框架：Astro 6.x（static output mode），需 Node.js 26+
 - 樣式：Tailwind CSS 4.x，CSS-based @theme 設定 + @tailwindcss/vite（非 @astrojs/tailwind）
 - 語言：TypeScript strict mode
 - 互動元件：React 19.x，僅限 Island 模式
@@ -163,14 +163,14 @@ Key User 需求 → PM 建立 GitHub Issue
 - 內容管理：Content Layer API + glob loader，Zod 從 astro/zod 匯入（非 astro:content）
 - 品質工具：ESLint 10（flat config eslint.config.js，含 eslint-plugin-astro）+ Prettier 為必備
 - 測試：Vitest 4.x（單元）+ Playwright（E2E）
-- 部署：GitHub Actions + actions/deploy-pages，Node.js 22 LTS
+- 部署：GitHub Actions + actions/deploy-pages，Node.js 26 LTS
 - 禁止使用：jQuery、Lodash、Moment.js、CSS-in-JS、SSR adapter、Bootstrap
 
 #### 部署
 
 - CI pipeline：install → lint → format:check → tsc → build → test，任一失敗阻擋合併
 - 僅 master 分支觸發自動部署，feature/\* 分支僅跑 CI 檢查
-- 使用 GitHub Actions + actions/deploy-pages@v4，Node.js 22 LTS
+- 使用 GitHub Actions + actions/deploy-pages@v5，Node.js 26 LTS
 - 部署前五項必要條件：CI 通過、Reviewer Approve、QC PASS、PM 驗收、Key User Approve
 - 部署後 5 分鐘內驗證：首頁、文章頁、RSS、sitemap、搜尋功能
 - 回滾策略：使用上一個正常 commit SHA 重新部署，修復後仍需完整走 PR 流程
