@@ -3,6 +3,10 @@ dist/
 .astro/
 node_modules/
 
+# Playwright 測試輸出
+playwright-report/
+test-results/
+
 # Superpowers brainstorm sessions
 .superpowers/
 
