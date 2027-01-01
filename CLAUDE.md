@@ -162,7 +162,7 @@ Key User 需求 → PM 建立 GitHub Issue
 - 套件管理：pnpm，lockfile 必須提交
 - 內容管理：Content Layer API + glob loader，Zod 從 astro/zod 匯入（非 astro:content）
 - 品質工具：ESLint 10（flat config eslint.config.js，含 eslint-plugin-astro）+ Prettier 為必備
-- 測試：Vitest 4.x（單元）+ Playwright（E2E）
+- 測試：Vitest 5.x（單元）+ Playwright（E2E）
 - 部署：GitHub Actions + actions/deploy-pages，Node.js 26 LTS
 - 禁止使用：jQuery、Lodash、Moment.js、CSS-in-JS、SSR adapter、Bootstrap
 
