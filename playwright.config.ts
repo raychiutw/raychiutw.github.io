@@ -14,7 +14,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        // 測的是 production 建置，擋掉對外連線，避免測試流量進到正式的 GA4 與 Sentry
+        launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'] },
+      },
     },
   ],
   webServer: {
