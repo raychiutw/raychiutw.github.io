@@ -157,7 +157,7 @@ Key User 需求 → PM 建立 GitHub Issue
 
 - 核心框架：Astro 7.x（static output mode），需 Node.js 26+
 - 樣式：Tailwind CSS 4.x，CSS-based @theme 設定 + @tailwindcss/vite（非 @astrojs/tailwind）
-- 語言：TypeScript strict mode
+- 語言：TypeScript 6.0.x strict mode（@astrojs/check 只支援 5 與 6，暫不升 7）
 - 互動元件：React 19.x，僅限 Island 模式
 - 套件管理：pnpm，lockfile 必須提交
 - 內容管理：Content Layer API + glob loader，Zod 從 astro/zod 匯入（非 astro:content）
