@@ -155,7 +155,7 @@ Key User 需求 → PM 建立 GitHub Issue
 
 #### 技術棧
 
-- 核心框架：Astro 6.x（static output mode），需 Node.js 26+
+- 核心框架：Astro 7.x（static output mode），需 Node.js 26+
 - 樣式：Tailwind CSS 4.x，CSS-based @theme 設定 + @tailwindcss/vite（非 @astrojs/tailwind）
 - 語言：TypeScript strict mode
 - 互動元件：React 19.x，僅限 Island 模式

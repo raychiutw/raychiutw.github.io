@@ -1,6 +1,5 @@
 # pnpm 11 起，有安裝腳本卻沒列在這裡的套件會讓安裝失敗。
 # 這些腳本在 pnpm 10 一直是略過的，建置與測試都不需要，所以維持不執行。
 allowBuilds:
-  esbuild: false
   protobufjs: false
   sharp: false

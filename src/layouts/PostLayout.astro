@@ -40,7 +40,7 @@ function getTagColor(tag: string) {
         {title}
       </h1>
       <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-text/60">
-        <time datetime={formattedDate}>{formattedDate}</time>
+        <time datetime={formattedDate}>{formattedDate}</time>{' '}
         {
           category && (
             <a
@@ -50,7 +50,7 @@ function getTagColor(tag: string) {
               {category}
             </a>
           )
-        }
+        }{' '}
         {minutesRead && <span>{minutesRead} 分鐘閱讀</span>}
       </div>
       {
