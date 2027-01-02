@@ -10,9 +10,7 @@ import SearchDialog from './SearchDialog';
       href="/"
       class="flex items-center gap-2 font-sans text-lg font-semibold tracking-wide text-text no-underline"
     >
-      <div
-        style="width:24px;height:24px;background:#FF9A76;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;"
-      >
+      <div style="width:24px;height:24px;background:#FF9A76;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;">
         R
       </div>
       {SITE_TITLE.toUpperCase()}
@@ -20,16 +18,14 @@ import SearchDialog from './SearchDialog';
 
     <div class="flex items-center gap-2">
       <nav class="hidden md:flex md:items-center md:gap-6" aria-label="主要導覽">
-        {
-          NAV_ITEMS.map((item) => (
-            <a
-              href={item.href}
-              class="text-sm text-text/70 no-underline transition-colors duration-200 hover:text-accent"
-            >
-              {item.title}
-            </a>
-          ))
-        }
+        {NAV_ITEMS.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm text-text/70 no-underline transition-colors duration-200 hover:text-accent"
+          >
+            {item.title}
+          </a>
+        ))}
       </nav>
 
       <!-- Search button -->
@@ -112,16 +108,14 @@ import SearchDialog from './SearchDialog';
     aria-label="行動版導覽"
     data-mobile-menu
   >
-    {
-      NAV_ITEMS.map((item) => (
-        <a
-          href={item.href}
-          class="block py-2 text-sm text-text/70 no-underline transition-colors duration-200 hover:text-accent"
-        >
-          {item.title}
-        </a>
-      ))
-    }
+    {NAV_ITEMS.map((item) => (
+      <a
+        href={item.href}
+        class="block py-2 text-sm text-text/70 no-underline transition-colors duration-200 hover:text-accent"
+      >
+        {item.title}
+      </a>
+    ))}
   </nav>
 </header>
 

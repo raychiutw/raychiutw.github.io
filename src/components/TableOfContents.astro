@@ -19,24 +19,22 @@ const { headings } = Astro.props;
 const filteredHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-{
-  filteredHeadings.length > 0 && (
-    <nav class="toc" aria-label="目錄">
-      <details class="toc-details md:open">
-        <summary class="toc-summary">目錄</summary>
-        <ul class="toc-list">
-          {filteredHeadings.map((heading) => (
-            <li class:list={['toc-item', { 'toc-item-h3': heading.depth === 3 }]}>
-              <a href={`#${heading.slug}`} class="toc-link" data-heading-slug={heading.slug}>
-                {heading.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </nav>
-  )
-}
+{filteredHeadings.length > 0 && (
+  <nav class="toc" aria-label="目錄">
+    <details class="toc-details md:open">
+      <summary class="toc-summary">目錄</summary>
+      <ul class="toc-list">
+        {filteredHeadings.map((heading) => (
+          <li class:list={['toc-item', { 'toc-item-h3': heading.depth === 3 }]}>
+            <a href={`#${heading.slug}`} class="toc-link" data-heading-slug={heading.slug}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </nav>
+)}
 
 <script is:inline>
   document.addEventListener('DOMContentLoaded', () => {
