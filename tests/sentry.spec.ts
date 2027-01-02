@@ -10,7 +10,7 @@ test('Sentry 只送錯誤本身，不收集 cookie、IP 等使用者資訊', asy
     { name: 'probe', value: 'cookie-value', url: 'http://localhost:4321' },
   ]);
 
-  await page.goto('/?probe=1');
+  await page.goto('/?remote-addr=query-value');
   await page.evaluate(() => {
     setTimeout(() => {
       throw new Error('sentry-probe');
@@ -31,4 +31,5 @@ test('Sentry 只送錯誤本身，不收集 cookie、IP 等使用者資訊', asy
   expect(event.request.cookies).toBeUndefined();
   expect(Object.keys(event.request.headers)).toEqual(['User-Agent']);
   expect(JSON.stringify(event)).not.toContain('cookie-value');
+  expect(JSON.stringify(event)).not.toContain('query-value');
 });
